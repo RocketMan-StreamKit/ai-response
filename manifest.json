@@ -1,0 +1,25 @@
+{
+  "id": "ai-response",
+  "name": {
+    "en": "AI Donation Responses",
+    "ru": "AI-ответы на донаты",
+    "uk": "AI-відповіді на донати"
+  },
+  "description": {
+    "en": "Generates LLM replies to donations and speaks them with the app TTS engine.",
+    "ru": "Генерирует ответы LLM на донаты и озвучивает их через TTS приложения.",
+    "uk": "Генерує відповіді LLM на донати та озвучує їх через TTS застосунку."
+  },
+  "type": "platform.donation",
+  "version": "1.0.0",
+  "author": "RocketMan System",
+  "icon": "logo.png",
+  "permissions": [
+    "LLM",
+    "TTS",
+    "DASHBOARD_EVENTS_INCOMING",
+    "NOTIFY",
+    "STATUS"
+  ],
+  "app_version": "1.0.49"
+}

@@ -1,0 +1,16 @@
+{
+  "name": "ai-response",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LLM + TTS replies to stream donations for StreamKit+.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.5",
+    "@rocketman-streamkit/types": "^1.0.49",
+    "typescript": "^5.8.3"
+  }
+}
