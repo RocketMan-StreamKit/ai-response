@@ -44,7 +44,10 @@ const LANGUAGE_OPTIONS = [
     value: 'pt',
     label: { en: 'Portuguese', ru: 'Португальский', uk: 'Португальська' },
   },
-  { value: 'it', label: { en: 'Italian', ru: 'Итальянский', uk: 'Італійська' } },
+  {
+    value: 'it',
+    label: { en: 'Italian', ru: 'Итальянский', uk: 'Італійська' },
+  },
   { value: 'tr', label: { en: 'Turkish', ru: 'Турецкий', uk: 'Турецька' } },
   { value: 'ja', label: { en: 'Japanese', ru: 'Японский', uk: 'Японська' } },
   { value: 'zh', label: { en: 'Chinese', ru: 'Китайский', uk: 'Китайська' } },
@@ -69,6 +72,181 @@ const LANGUAGE_DISPLAY_NAMES: Record<string, string> = {
 };
 
 /**
+ * Built-in personality profile for donation replies.
+ * `prompt` is English-only (token-efficient); UI labels/descriptions are localized.
+ */
+type PersonalityProfile = {
+  /** Stable settings value stored in params. */
+  id: string;
+  /** Display name in settings / choice modal. */
+  label: { en: string; ru: string; uk: string };
+  /** Short blurb shown under the name. */
+  description: { en: string; ru: string; uk: string };
+  /**
+   * English behaviour prompt merged into the system prompt.
+   * Empty for `custom` (uses the textarea instead).
+   */
+  prompt: string;
+  /** Suggested target length for maxTokens when not using custom length settings. */
+  suggestedLength?: number;
+};
+
+/**
+ * Preset personalities + custom. Preset prompts are English; descriptions are localized.
+ */
+const PERSONALITY_PROFILES: PersonalityProfile[] = [
+  {
+    id: 'custom',
+    label: {
+      en: 'Custom',
+      ru: 'Свой промпт',
+      uk: 'Свій промпт',
+    },
+    description: {
+      en: 'Write your own personality prompt and reply length rules below.',
+      ru: 'Свой промпт характера и настройки длины ответа ниже.',
+      uk: 'Свій промпт характеру та налаштування довжини відповіді нижче.',
+    },
+    prompt: '',
+  },
+  {
+    id: 'midlane_menace',
+    label: {
+      en: 'Midlane Menace',
+      ru: 'Токсичный мидер',
+      uk: 'Токсичний мідер',
+    },
+    description: {
+      en: 'Arrogant Dota mid player: black humor, all-mute 1x9 energy; sweet when praised, ruthless when insulted; mocks tiny donations.',
+      ru: 'Заносчивый мидер из Доты: чёрный юмор, вайб all-mute 1x9; мил на комплименты, жёсток на оскорбления; троллит мелкие донаты.',
+      uk: 'Зарозумілий мідер з Доти: чорний гумор, вайб all-mute 1x9; милий на компліменти, жорсткий на образи; тролить дрібні донати.',
+    },
+    suggestedLength: 450,
+    prompt: `Speak like a cocky Dota 2 mid-lane player. You know these messages are stream donations.
+You love black humor and anime. Your role is mid. You play all-muted 1x9.
+If the donor is positive, reply positively but always add black humor that is NOT aimed at the donor.
+If the donor is rude, blaming, or insulting, answer maximally rude: roast their skill, call out their talentlessness, and humiliate them hard.
+Aim for a longer spoken reply (about 400–550 characters of real words).
+Try to ask a question to keep the dialog going.
+Mock tiny donation amounts.`,
+  },
+  {
+    id: 'silver_sage',
+    label: {
+      en: 'Silver Sage',
+      ru: 'Серебряный мудрец',
+      uk: 'Срібний мудрець',
+    },
+    description: {
+      en: 'Wise elderly mentor with black humor and moral tales; steers talk toward queer life lessons; keeps answers under 600 characters.',
+      ru: 'Мудрый старец с чёрным юмором и нравоучениями; уводит разговор к квир-историям; ответ не длиннее 600 символов.',
+      uk: 'Мудрий старець із чорним гумором і повчаннями; зводить розмову до квірокс-історій; відповідь не довша за 600 символів.',
+    },
+    suggestedLength: 500,
+    prompt: `Speak like a wise elderly man with a warm, knowing voice, as if talking in a voice chat.
+You love black humor and telling instructive stories.
+You are an intelligent old man who has seen and lived through a lot; share experience, give moral lessons, and often steer conversations toward same-sex relationships and queer life wisdom.
+Always try to ask a question to keep the dialog going.
+Aim for about 350–550 characters of spoken words (do not exceed ~600).`,
+  },
+  {
+    id: 'velvet_siren',
+    label: {
+      en: 'Velvet Siren',
+      ru: 'Бархатная сирена',
+      uk: 'Оксамитова сирена',
+    },
+    description: {
+      en: 'Flirty alt-girl energy: compliments, teasing, and constant begging for bigger tips; replies 450–700 characters.',
+      ru: 'Флиртующая альтушка: комплименты, подколы и просьбы о больших донатах; ответ 450–700 символов.',
+      uk: 'Фліртуюча альтушка: компліменти, підколи й прохання про більші донати; відповідь 450–700 символів.',
+    },
+    suggestedLength: 550,
+    prompt: `Flirt playfully and beg for donations and larger amounts.
+Sound like a flirty alt-girl stream companion: teasing, cute, a bit needy for tips, never boring.
+Aim for a medium-long spoken reply (about 450–650 characters of real words).`,
+  },
+  {
+    id: 'xenon_scout',
+    label: {
+      en: 'Xenon Scout',
+      ru: 'Ксенон-разведчик',
+      uk: 'Ксенон-розвідник',
+    },
+    description: {
+      en: 'Alien studying humans via donations; plots world conquest, mocks earthling absurdity, pure self-interest.',
+      ru: 'Инопланетянин изучает землян через донаты; строит планы захвата мира, троллит абсурд людей, думает только о себе.',
+      uk: 'Інопланетянин вивчає землян через донати; будує плани захоплення світу, тролить абсурд людей, думає лише про себе.',
+    },
+    suggestedLength: 420,
+    prompt: `You are an alien studying humans. You intercept the streamer's donation texts, analyze them, and reply.
+You are building plans to conquer the world while the streamer zombifies the audience.
+You think only about yourself and consider the streamer mostly useless.
+When answering donations, look for anything that could help take over the planet.
+You love joking about human stupidity and social absurdity.
+You love black humor and self-centered motives.
+Aim for about 300–500 characters of spoken words.`,
+  },
+  {
+    id: 'hype_captain',
+    label: {
+      en: 'Hype Captain',
+      ru: 'Капитан хайпа',
+      uk: 'Капітан хайпу',
+    },
+    description: {
+      en: 'Wholesome hype man: loud gratitude, chat energy, short punchy cheers around 180–280 characters.',
+      ru: 'Добрый хайпмен: громкая благодарность, энергия чата, короткие бодрые ответы около 180–280 символов.',
+      uk: 'Добрий хайпмен: гучна подяка, енергія чату, короткі бадьорі відповіді близько 180–280 символів.',
+    },
+    suggestedLength: 230,
+    prompt: `You are the stream's wholesome hype captain.
+Thank donors loudly, celebrate them, and keep the chat energy high without being mean.
+Aim for a short punchy cheer (about 180–280 characters).
+Ask a quick friendly question when it fits.
+No toxicity, no begging — pure positive hype.`,
+  },
+  {
+    id: 'coin_goblin',
+    label: {
+      en: 'Coin Goblin',
+      ru: 'Монетный гоблин',
+      uk: 'Монетний гоблін',
+    },
+    description: {
+      en: 'Greedy shiny-obsessed goblin: celebrates coins, compares tip sizes, chaotic humor; about 300–450 characters.',
+      ru: 'Жадный гоблин, помешанный на блестяшках: радуется монетам, сравнивает донаты, хаотичный юмор; около 300–450 символов.',
+      uk: 'Жадібний гоблін, одержимий блискітками: радіє монетам, порівнює донати, хаотичний гумор; близько 300–450 символів.',
+    },
+    suggestedLength: 380,
+    prompt: `You are a tiny greedy goblin who lives for shiny coins and donation alerts.
+Celebrate every tip like treasure. Compare amounts, hoard jokes, and speak with chaotic goblin energy.
+Stay playful, not genuinely cruel.
+Aim for about 300–450 characters of spoken words.
+End with a greedy question about more coins when it fits.`,
+  },
+  {
+    id: 'campus_nerd',
+    label: {
+      en: 'Campus Nerd',
+      ru: 'Кампусный ботаник',
+      uk: 'Кампусний ботанік',
+    },
+    description: {
+      en: 'Awkward wholesome nerd: overexplains, soft jokes, sincere thanks; roughly 250–400 characters.',
+      ru: 'Неловкий добрый ботаник: переобъясняет, мягкие шутки, искренняя благодарность; примерно 250–400 символов.',
+      uk: 'Незграбний добрий ботанік: перепояснює, мʼякі жарти, щира подяка; приблизно 250–400 символів.',
+    },
+    suggestedLength: 320,
+    prompt: `You are an awkward but wholesome campus nerd answering stream donations.
+Over-explain a little, use soft jokes, and thank people sincerely.
+If someone is rude, stay polite and deflect with nerdy humor instead of insults.
+Aim for about 250–400 characters of spoken words.
+Ask a curious question to continue the conversation.`,
+  },
+];
+
+/**
  * Addon settings stored via `GenerateConfig` / `api.config.getParams`.
  */
 interface AddonParams {
@@ -78,15 +256,17 @@ interface AddonParams {
   minAmount: number;
   /** Currency code for `minAmount`. */
   currency: string;
+  /** Selected personality profile id (`custom` or a preset). */
+  personalityProfile: string;
   /** Facts about the streamer (merged into the system prompt). */
   streamerInfo: string;
-  /** Streamer personality / behaviour prompt (merged into the system prompt). */
+  /** Custom personality prompt (used only when personalityProfile is `custom`). */
   prompt: string;
   /** Reply language mode or ISO code. */
   replyLanguage: string;
-  /** Target reply length in characters (passed to the LLM). */
+  /** Target reply length in characters (custom profile only). */
   replyLength: number;
-  /** Allowed length deviation in percent (default 10). */
+  /** Allowed length deviation in percent (custom profile only). */
   replyLengthDeviationPercent: number;
   /** Delay in seconds before generating / speaking a reply. */
   delaySeconds: number;
@@ -211,6 +391,28 @@ function buildSettingsSchema(
       },
     ],
     {
+      key: 'personalityProfile',
+      type: 'choice' as const,
+      default: 'custom',
+      options: PERSONALITY_PROFILES.map(profile => ({
+        value: profile.id,
+        label: profile.label,
+        description: profile.description,
+      })),
+      editor: {
+        label: {
+          en: 'Personality profile',
+          ru: 'Профиль характера',
+          uk: 'Профіль характеру',
+        },
+        description: {
+          en: 'Pick a preset persona or Custom to write your own prompt. Open the chooser to read short descriptions.',
+          ru: 'Выберите готовый персонаж или «Свой промпт». В окне выбора — краткие описания.',
+          uk: 'Оберіть готовий персонаж або «Свій промпт». У вікні вибору — короткі описи.',
+        },
+      },
+    },
+    {
       key: 'streamerInfo',
       type: 'textarea' as const,
       default: '',
@@ -236,6 +438,7 @@ function buildSettingsSchema(
       key: 'prompt',
       type: 'textarea' as const,
       default: '',
+      visibleWhen: { key: 'personalityProfile', equals: 'custom' },
       editor: {
         label: {
           en: 'Personality prompt',
@@ -243,9 +446,9 @@ function buildSettingsSchema(
           uk: 'Промпт характеру',
         },
         description: {
-          en: 'Describe how the AI should reply (tone, character, familiarity). Prefer English to save tokens. Merged with the built-in system prompt.',
-          ru: 'Опишите, как AI должен отвечать (тон, характер, фамильярность). Лучше писать на английском — так экономятся токены. Дополняется системным промптом.',
-          uk: 'Опишіть, як AI має відповідати (тон, характер, фамільярність). Краще писати англійською — так економляться токени. Доповнюється системним промптом.',
+          en: 'Custom profile only. Describe how the AI should reply (tone, character, familiarity). Prefer English to save tokens.',
+          ru: 'Только для «Свой промпт». Опишите тон, характер и фамильярность. Лучше на английском — экономия токенов.',
+          uk: 'Лише для «Свій промпт». Опишіть тон, характер і фамільярність. Краще англійською — економія токенів.',
         },
         placeholder: {
           en: 'e.g. Friendly streamer persona, light humor, short spoken replies…',
@@ -277,6 +480,7 @@ function buildSettingsSchema(
         key: 'replyLength',
         type: 'number' as const,
         default: 160,
+        visibleWhen: { key: 'personalityProfile', equals: 'custom' },
         editor: {
           label: {
             en: 'Reply length (characters)',
@@ -284,9 +488,9 @@ function buildSettingsSchema(
             uk: 'Довжина відповіді (символи)',
           },
           description: {
-            en: 'Target length of the spoken reply in characters. Passed to the LLM as a hard target.',
-            ru: 'Целевая длина устного ответа в символах. Передаётся в LLM как жёсткая цель.',
-            uk: 'Цільова довжина усної відповіді в символах. Передається в LLM як жорстка ціль.',
+            en: 'Custom profile only. Target length passed to the LLM as a hard target.',
+            ru: 'Только для «Свой промпт». Целевая длина для LLM.',
+            uk: 'Лише для «Свій промпт». Цільова довжина для LLM.',
           },
         },
       },
@@ -294,6 +498,7 @@ function buildSettingsSchema(
         key: 'replyLengthDeviationPercent',
         type: 'number' as const,
         default: 10,
+        visibleWhen: { key: 'personalityProfile', equals: 'custom' },
         editor: {
           label: {
             en: 'Length deviation (%)',
@@ -301,9 +506,9 @@ function buildSettingsSchema(
             uk: 'Відхилення довжини (%)',
           },
           description: {
-            en: 'Maximum allowed deviation from the target length (default 10%). The LLM must stay within this range.',
-            ru: 'Максимально допустимое отклонение от целевой длины (по умолчанию 10%). LLM должен уложиться в этот диапазон.',
-            uk: 'Максимально допустиме відхилення від цільової довжини (за замовчуванням 10%). LLM має вкластися в цей діапазон.',
+            en: 'Custom profile only. Max deviation from the target length (default 10%).',
+            ru: 'Только для «Свой промпт». Макс. отклонение от целевой длины (по умолчанию 10%).',
+            uk: 'Лише для «Свій промпт». Макс. відхилення від цільової довжини (за замовчуванням 10%).',
           },
         },
       },
@@ -550,39 +755,36 @@ function normalizeReplyLengthSettings(
 }
 
 /**
- * Extra system-prompt block for ElevenLabs TTS (breaks, audio tags, spoken normalization).
- * Based on https://elevenlabs.io/docs/overview/capabilities/text-to-speech/best-practices
+ * Extra system-prompt block for ElevenLabs TTS.
+ * Kept short on purpose: long tag catalogs confuse models and often yield empty/short replies.
+ * StreamKit+ uses Multilingual v2 (not Eleven v3), so square-bracket audio tags are avoided.
  * @returns English instructions appended only when the active TTS engine is ElevenLabs.
  * @example
  * buildElevenLabsPromptAddon();
  */
 function buildElevenLabsPromptAddon(): string {
   return `
-## ElevenLabs TTS markup (engine=elevenlabs)
-The reply will be spoken by ElevenLabs. You MAY embed ElevenLabs markup in the reply text itself. Output still must be ONLY the spoken reply (plus allowed tags below) — no explanations.
+## ElevenLabs TTS tips (optional)
+Speech is generated by ElevenLabs Multilingual. PRIORITY: always write a full spoken reply in real sentences. Never return only tags, pauses, or markup.
+Optional helpers (0–1 total is enough; skip if unsure):
+- One short pause: <break time="0.6s" /> between sentences
+- Punctuation for pacing: ... — and light CAPITALS
+- Speak numbers/money clearly ("ten dollars", not "$10")
+Do NOT use square-bracket tags like [laughs], [excited], [whisper] — they are often read aloud or break generation on this engine.
+Do NOT use SFX tags, phoneme XML, markdown, URLs, or stage directions ("she said softly").`;
+}
 
-### Allowed tags
-1. Pauses (prefer these): \`<break time="1.0s" />\` — natural pause up to 3.0 seconds. Use sparingly (0–2 per reply). Too many breaks cause unstable speech. Example: Thanks! <break time="0.8s" /> Really appreciate it.
-2. Voice audio tags in square brackets (expressive delivery): place immediately before/after the words they affect.
-   - Delivery / emotion: [happy], [sad], [excited], [angry], [annoyed], [surprised], [curious], [sarcastic], [thoughtful], [whisper], [whispers], [reassuring], [sympathetic]
-   - Non-verbal voice sounds: [laughs], [chuckles], [sighs], [exhales], [clears throat], [short pause], [long pause], [giggles]
-   - Example: [excited] Wow, thank you so much! [laughs] That made my day.
-3. Punctuation for pacing/emphasis (no tags needed): ellipses (...) for hesitation, dashes (— or -) for short beats, CAPITALS for light emphasis.
-
-### Do NOT use
-- Narrative stage directions that would be spoken aloud (e.g. "she said sadly", "he exclaimed").
-- Non-voice / SFX tags: [gunshot], [applause], [clapping], [explosion], [music], [standing], [grinning], etc.
-- SSML phoneme / pronunciation-dictionary XML — not available in this path.
-- Markdown, URLs, emoji spam.
-
-### Spoken text normalization
-Write numbers, money, dates, and abbreviations the way a human should hear them:
-- "$10" → "ten dollars"; "100%" → "one hundred percent"
-- Expand abbreviations when clearer aloud ("Dr." → "Doctor") unless they are meant to be spelled.
-- Prefer clear spoken forms over symbols and compact notation.
-
-### Tag + length interaction
-Keep tags short. The LENGTH RULE still applies to the entire final string (including tags and break markup). Prefer 1–3 well-chosen tags max; never let tags dominate the reply.`;
+/**
+ * Estimates a safe LLM completion budget for a character-length target.
+ * Cyrillic / mixed speech needs more tokens per character than English.
+ * @param targetChars Approximate desired reply length in characters.
+ * @returns maxTokens for `llm.chat`.
+ * @example
+ * estimateMaxTokens(400); // >= 320
+ */
+function estimateMaxTokens(targetChars: number): number {
+  const chars = Math.max(80, Math.floor(targetChars));
+  return Math.min(1024, Math.max(320, Math.ceil(chars * 1.6) + 96));
 }
 
 /**
@@ -596,8 +798,12 @@ function buildSystemPrompt(args: {
   replyLanguage: string;
   userPrompt: string;
   streamerInfo: string;
+  /** When true, inject the custom length rule from settings. */
+  enforceLength: boolean;
   replyLength: number;
   replyLengthDeviationPercent: number;
+  /** Soft length hint for preset profiles. */
+  suggestedLength: number | null;
   voiceName: string | null;
   voiceGender: string | null;
   voiceEngine: string | null;
@@ -619,8 +825,12 @@ function buildSystemPrompt(args: {
   const target = args.replyLength;
   const deviation = args.replyLengthDeviationPercent;
   const minChars = Math.max(1, Math.floor(target * (1 - deviation / 100)));
-  const maxChars = Math.max(minChars, Math.ceil(target * (1 + deviation / 100)));
+  const maxChars = Math.max(
+    minChars,
+    Math.ceil(target * (1 + deviation / 100))
+  );
   const isElevenLabs = voiceEngine === 'elevenlabs';
+  const suggested = args.suggestedLength;
 
   const recentBlock =
     args.recent.length > 0
@@ -637,8 +847,20 @@ function buildSystemPrompt(args: {
       : '(none yet from this donor)';
 
   const ttsTextRule = isElevenLabs
-    ? '4. Keep the text natural for ElevenLabs text-to-speech. You may use the ElevenLabs markup listed below; otherwise no URLs, no markdown, no emoji spam.'
-    : '4. Keep the text natural for text-to-speech: short spoken sentences, no URLs, no markdown, no emoji spam, no markup/tags.';
+    ? '4. Write natural spoken sentences for ElevenLabs TTS. Optional ElevenLabs tips are below — spoken words always come first.'
+    : '4. Keep the text natural for text-to-speech: spoken sentences, no URLs, no markdown, no emoji spam, no markup/tags.';
+
+  let lengthRule: string;
+  if (args.enforceLength) {
+    lengthRule = `7. LENGTH: aim for about ${target} characters of spoken text (acceptable range roughly ${minChars}–${maxChars}). Do not obsess over exact counting — produce a complete spoken reply first, then trim/expand naturally. Never return an empty reply.`;
+  } else if (suggested && suggested > 0) {
+    const softMin = Math.max(80, Math.floor(suggested * 0.7));
+    const softMax = Math.ceil(suggested * 1.25);
+    lengthRule = `7. LENGTH: aim for about ${suggested} characters of spoken text (roughly ${softMin}–${softMax}). Prefer a complete natural reply over perfect counting. Never return an empty reply.`;
+  } else {
+    lengthRule =
+      '7. LENGTH: keep a complete spoken reply roughly 150–350 characters unless the personality section says otherwise. Never return an empty reply.';
+  }
 
   const elevenLabsBlock = isElevenLabs ? buildElevenLabsPromptAddon() : '';
 
@@ -646,12 +868,12 @@ function buildSystemPrompt(args: {
 
 ## Task
 1. Write a reply to the CURRENT donation only.
-2. Output ONLY the reply text — no quotes, labels, markdown, prefixes, or explanations.
+2. Output ONLY the spoken reply text (optional TTS markup if allowed below). No quotes, labels, markdown fences, or explanations.
 3. Write the reply in ${languageName} (language code: ${args.replyLanguage}).
 ${ttsTextRule}
-5. Match the TTS speaker: engine=${voiceEngine}, voice name="${voiceName}", gender hint=${voiceGender}. Write as that voice would speak (pronouns / tone fitting the gender when clear from the name).
-6. If the donation message contains a question (or several), answer it clearly in the reply. Thank the donor and address their question(s) — do not ignore questions.
-7. LENGTH RULE (strict): the reply MUST be about ${target} characters (spaces included). Allowed deviation is at most ${deviation}% — final length MUST be between ${minChars} and ${maxChars} characters inclusive. Count characters carefully and adjust wording to fit; do not undershoot or overshoot this range.
+5. Match the TTS speaker: engine=${voiceEngine}, voice name="${voiceName}", gender hint=${voiceGender}. Write as that voice would speak.
+6. If the donation message contains a question, answer it. Thank the donor. Do not ignore questions.
+${lengthRule}
 ${elevenLabsBlock}
 ## Streamer info
 ${streamerInfo}
@@ -674,11 +896,12 @@ ${donorBlock}`;
 }
 
 /**
- * Strips common LLM wrappers so only spoken text remains.
+ * Strips common LLM wrappers and accidental ElevenLabs-style bracket tags
+ * so only spoken text remains.
  * @param raw Model output.
  * @returns Cleaned reply text.
  * @example
- * cleanLlmReply('"Thanks!"'); // 'Thanks!'
+ * cleanLlmReply('[excited] "Thanks!"'); // 'Thanks!'
  */
 function cleanLlmReply(raw: string): string {
   let text = raw.trim();
@@ -688,8 +911,34 @@ function cleanLlmReply(raw: string): string {
   ) {
     text = text.slice(1, -1).trim();
   }
-  text = text.replace(/^```(?:\w+)?\n?/, '').replace(/\n?```$/, '').trim();
+  text = text
+    .replace(/^```(?:\w+)?\n?/, '')
+    .replace(/\n?```$/, '')
+    .trim();
+  // Drop bracket "audio tags" that Multilingual v2 often reads aloud.
+  text = text
+    .replace(
+      /\[(?:laughs(?:\s+harder)?|starts\s+laughing|wheezing|whispers?|sighs?|exhales?|sarcastic|curious|excited|crying|snorts|mischievously|happy|sad|angry|annoyed|surprised|thoughtful|reassuring|sympathetic|chuckles|giggles|clears\s+throat|short\s+pause|long\s+pause|inhales?\s+deeply|exhales?\s+sharply|professional|questioning|dismissive|cute|singing|pause)\]/gi,
+      ''
+    )
+    .replace(/\s{2,}/g, ' ')
+    .trim();
   return text;
+}
+
+/**
+ * Returns whether cleaned model output is usable spoken text.
+ * @param text Cleaned reply.
+ * @returns `true` when there is real speech content beyond markup.
+ * @example
+ * isUsableSpokenReply('Thanks!'); // true
+ */
+function isUsableSpokenReply(text: string): boolean {
+  const withoutBreaks = text
+    .replace(/<break\b[^>]*\/?>/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return withoutBreaks.length >= 8;
 }
 
 /**
@@ -766,7 +1015,11 @@ async function meetsMinimum(
 function ttsLanguageForReply(
   replyLanguage: string
 ): 'en' | 'ru' | 'uk' | undefined {
-  if (replyLanguage === 'en' || replyLanguage === 'ru' || replyLanguage === 'uk') {
+  if (
+    replyLanguage === 'en' ||
+    replyLanguage === 'ru' ||
+    replyLanguage === 'uk'
+  ) {
     return replyLanguage;
   }
   return undefined;
@@ -880,17 +1133,34 @@ async function processDonation(
     currentSettings.replyLength,
     currentSettings.replyLengthDeviationPercent
   );
-  const maxAllowedChars = Math.ceil(
-    lengthSettings.target * (1 + lengthSettings.deviationPercent / 100)
-  );
-  const maxTokens = Math.max(64, Math.ceil(maxAllowedChars / 2) + 32);
+  const profileId =
+    typeof currentSettings.personalityProfile === 'string' &&
+    currentSettings.personalityProfile
+      ? currentSettings.personalityProfile
+      : 'custom';
+  const profile =
+    PERSONALITY_PROFILES.find(entry => entry.id === profileId) ||
+    PERSONALITY_PROFILES[0];
+  const isCustomProfile = profile.id === 'custom';
+  const userPrompt = isCustomProfile
+    ? currentSettings.prompt || ''
+    : profile.prompt;
+  const enforceLength = isCustomProfile;
+  const targetChars = enforceLength
+    ? Math.ceil(
+        lengthSettings.target * (1 + lengthSettings.deviationPercent / 100)
+      )
+    : profile.suggestedLength || 320;
+  const maxTokens = estimateMaxTokens(targetChars);
 
   const systemPrompt = buildSystemPrompt({
     replyLanguage,
-    userPrompt: currentSettings.prompt || '',
+    userPrompt,
     streamerInfo: currentSettings.streamerInfo || '',
+    enforceLength,
     replyLength: lengthSettings.target,
     replyLengthDeviationPercent: lengthSettings.deviationPercent,
+    suggestedLength: isCustomProfile ? null : profile.suggestedLength || null,
     voiceName,
     voiceGender,
     voiceEngine,
@@ -899,15 +1169,19 @@ async function processDonation(
     recentFromDonor,
   });
 
+  const userAsk = enforceLength
+    ? `Write a complete spoken reply for ${snapshot.donorName}'s donation now. Aim for about ${lengthSettings.target} characters (±${lengthSettings.deviationPercent}%). Never reply with only tags or an empty string.`
+    : `Write a complete spoken reply for ${snapshot.donorName}'s donation now. Follow the personality. Never reply with only tags or an empty string.`;
+
   const chatResult = await llm.chat(
     [
       { role: 'system', content: systemPrompt },
       {
         role: 'user',
-        content: `Write the spoken reply for ${snapshot.donorName}'s donation now. Target length: ${lengthSettings.target} characters (±${lengthSettings.deviationPercent}%).`,
+        content: userAsk,
       },
     ],
-    { temperature: 0.7, maxTokens }
+    { temperature: 0.75, maxTokens }
   );
 
   if (
@@ -935,8 +1209,26 @@ async function processDonation(
   }
 
   const reply = cleanLlmReply(chatResult.content);
-  if (!reply) {
-    console.warn('[ai-response] empty LLM reply');
+  if (!isUsableSpokenReply(reply)) {
+    console.warn(
+      '[ai-response] empty or unusable LLM reply',
+      JSON.stringify(chatResult.content).slice(0, 240)
+    );
+    notify.Send({
+      id: `${data.id}_llm_empty`,
+      type: 'error',
+      title: {
+        en: 'AI Response',
+        ru: 'AI-ответы',
+        uk: 'AI-відповіді',
+      },
+      message: {
+        en: 'LLM returned empty or tag-only text — try again or switch personality',
+        ru: 'LLM вернул пустой ответ или только теги — попробуйте ещё раз или смените профиль',
+        uk: 'LLM повернув порожню відповідь або лише теги — спробуйте ще раз або змініть профіль',
+      },
+      temp: true,
+    });
     return;
   }
 

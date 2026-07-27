@@ -9,14 +9,13 @@ Generates LLM replies to donations and speaks them with the StreamKit+ TTS engin
 ## Features
 
 - Minimum donation amount + currency (defaults to the app currency); any incoming currency is converted
-- Custom personality prompt merged with a built-in system prompt
-- Optional streamer info block (facts about the streamer) passed into the system prompt
+- Pre-made personality profiles (modal chooser with descriptions) plus Custom prompt
+- Custom profile unlocks personality textarea + reply length / deviation settings
+- Optional streamer info block passed into the system prompt
 - If the donation message asks a question, the reply must answer it
 - Context: current donation, last 3 donations overall, last 3 from the same donor
 - Reply language: app locale (default), donor message language, or a fixed language
-- Configurable reply length (characters) with max deviation % (default 10%), enforced in the LLM prompt
 - Configurable trigger delay before generation / TTS
-- TTS voice name / gender passed into the LLM so spoken replies match the selected voice
 - When TTS engine is **ElevenLabs**, the system prompt adds markup guidance (`<break />`, `[laughs]` / emotion audio tags, spoken number normalization)
 
 ## Settings tips
