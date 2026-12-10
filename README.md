@@ -4,7 +4,7 @@ Generates LLM replies to donations and speaks them with the StreamKit+ TTS engin
 
 - **Addon id:** `ai-response`
 - **Type:** `platform.donation`
-- **Minimum StreamKit+:** `1.0.49` (needs `tts.getVoiceInfo`, LLM, TTS, dashboard incoming events)
+- **Minimum StreamKit+:** `1.3.18` (needs `tts.prepare` / `tts.playPrepared`, `tts.getVoiceInfo`, LLM, TTS, dashboard incoming events)
 
 ## Features
 
@@ -15,8 +15,8 @@ Generates LLM replies to donations and speaks them with the StreamKit+ TTS engin
 - If the donation message asks a question, the reply must answer it
 - Context: current donation, last 3 donations overall, last 3 from the same donor
 - Reply language: app locale (default), donor message language, or a fixed language
-- Configurable trigger delay before generation / TTS
-- When TTS engine is **ElevenLabs**, the system prompt adds markup guidance (`<break />`, `[laughs]` / emotion audio tags, spoken number normalization)
+- Configurable trigger delay: LLM + TTS synthesis run **during** the delay, then `playPrepared` fires when it ends
+- When TTS engine is **ElevenLabs**, the system prompt adds Multilingual v2 tips (`<break />` only — no square-bracket audio tags)
 
 ## Settings tips
 
@@ -28,7 +28,7 @@ Generates LLM replies to donations and speaks them with the StreamKit+ TTS engin
 | Permission | Why |
 | --- | --- |
 | `LLM` | Generate reply text |
-| `TTS` | Speak the reply (`speak` + `getVoiceInfo`) |
+| `TTS` | Prefetch + speak the reply (`prepare` / `playPrepared` / `speak` + `getVoiceInfo`) |
 | `DASHBOARD_EVENTS_INCOMING` | Receive donation records from donation platforms |
 | `NOTIFY` | Warn when LLM / TTS is disabled |
 | `STATUS` | Status-bar indicator |

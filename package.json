@@ -9,8 +9,8 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
+    "@rocketman-streamkit/types": "^1.3.18",
     "esbuild": "^0.25.5",
-    "@rocketman-streamkit/types": "^1.0.49",
     "typescript": "^5.8.3"
   }
 }
