@@ -1,0 +1,62 @@
+{
+  "manifest.json": {
+    "mtime": 1796870788.8213446,
+    "seen": 1796870838.4204702,
+    "ast_hash": "b91506aabe8ecd4f5208e4a792dd371f",
+    "semantic_hash": ""
+  },
+  "package.json": {
+    "mtime": 1796870789.111361,
+    "seen": 1796870838.420476,
+    "ast_hash": "20affb2787b0ef24886f496646b9753e",
+    "semantic_hash": ""
+  },
+  "scripts/build.mjs": {
+    "mtime": 1789116892.0689552,
+    "seen": 1796870838.4204788,
+    "ast_hash": "4d6a8912645e2b55ae7960a75c064675",
+    "semantic_hash": "4d6a8912645e2b55ae7960a75c064675"
+  },
+  "src/index.ts": {
+    "mtime": 1796870075.469452,
+    "seen": 1796870838.4204805,
+    "ast_hash": "77d2007db6a102c86555d9564f5beaa7",
+    "semantic_hash": ""
+  },
+  "tsconfig.json": {
+    "mtime": 1785158101.461485,
+    "seen": 1788278133.8952222,
+    "ast_hash": "a6747d5ed53b6169d7b1835f97397a22",
+    "semantic_hash": "a6747d5ed53b6169d7b1835f97397a22"
+  },
+  ".github/workflows/release.yml": {
+    "mtime": 1787405666.4582894,
+    "seen": 1796870838.420486,
+    "ast_hash": "3d3c7cd515bce3fe21ee44165e294631",
+    "semantic_hash": ""
+  },
+  ".github/workflows/rocketman-sync.yml": {
+    "mtime": 1785158101.4636562,
+    "seen": 1796870838.4204874,
+    "ast_hash": "91f089d694f085aff95f460c25e73bd2",
+    "semantic_hash": ""
+  },
+  "AGENT.md": {
+    "mtime": 1787405666.7453117,
+    "seen": 1796870838.4204884,
+    "ast_hash": "e852310bf692a90c98af15846bac0847",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1796870788.82309,
+    "seen": 1796870838.4204898,
+    "ast_hash": "619c06389027e5edf5e1031a31d5fc36",
+    "semantic_hash": ""
+  },
+  "src/logo.png": {
+    "mtime": 1785163010.3619714,
+    "seen": 1796870838.4204907,
+    "ast_hash": "9a6de0635b49c91595d9dcb6ca3035aa",
+    "semantic_hash": ""
+  }
+}
