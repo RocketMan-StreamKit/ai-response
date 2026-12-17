@@ -1074,6 +1074,11 @@ async function processDonation(
     !llmSettings.enabled
   ) {
     console.warn('[ai-response] LLM disabled or unavailable');
+    setLlmStatus(false, {
+      en: 'LLM Access is disabled. Enable it in Settings → LLM Access',
+      ru: 'LLM Access выключен. Включите его в Настройки → LLM Access',
+      uk: 'LLM Access вимкнено. Увімкніть його в Налаштування → LLM Access',
+    });
     notify.Send({
       id: `${data.id}_llm`,
       type: 'warning',
@@ -1215,6 +1220,11 @@ async function processDonation(
       !chatResult.content
     ) {
       console.warn('[ai-response] LLM chat failed', chatResult.message);
+      setLlmStatus(false, {
+        en: 'LLM request failed. Check the provider in Settings → LLM Access',
+        ru: 'Запрос к LLM не удался. Проверьте провайдера в Настройки → LLM Access',
+        uk: 'Запит до LLM не вдався. Перевірте провайдера в Налаштування → LLM Access',
+      });
       notify.Send({
         id: `${data.id}_llm_fail`,
         type: 'error',
@@ -1233,6 +1243,7 @@ async function processDonation(
       return;
     }
 
+    setLlmStatus(true);
     reply = cleanLlmReply(extractTaggedReply(chatResult.content));
     if (!isUsableSpokenReply(reply)) {
       reply = '';
@@ -1373,6 +1384,35 @@ async function handleDonationRecord(
   enqueueDonation(snapshot, historyPrior);
 }
 
+/** Status-bar message while the addon is idle and healthy. */
+const READY_MESSAGE = {
+  en: 'AI donation replies ready',
+  ru: 'AI-ответы на донаты готовы',
+  uk: 'AI-відповіді на донати готові',
+};
+
+/**
+ * Updates the status bar with the current LLM health.
+ * @param ok `true` when the last LLM call worked, `false` when it failed.
+ * @param reason Localized reason shown in the hover when `ok` is `false`. Must not contain secrets.
+ * @example
+ * setLlmStatus(false, { en: 'LLM Access is disabled', ru: 'LLM Access выключен', uk: 'LLM Access вимкнено' });
+ */
+function setLlmStatus(
+  ok: boolean,
+  reason?: { en: string; ru: string; uk: string }
+): void {
+  try {
+    status.Update(
+      ok
+        ? { current: 'online', message: READY_MESSAGE }
+        : { current: 'error', message: reason }
+    );
+  } catch {
+    /* STATUS optional at runtime */
+  }
+}
+
 /**
  * Boots status bar + donation subscription.
  * @example
@@ -1389,14 +1429,7 @@ async function init(): Promise<void> {
   }
 
   try {
-    status.Update({
-      current: 'online',
-      message: {
-        en: 'AI donation replies ready',
-        ru: 'AI-ответы на донаты готовы',
-        uk: 'AI-відповіді на донати готові',
-      },
-    });
+    status.Update({ current: 'online', message: READY_MESSAGE });
   } catch {
     /* STATUS optional at runtime */
   }
