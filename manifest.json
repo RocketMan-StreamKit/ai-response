@@ -11,7 +11,7 @@
     "uk": "Генерує відповіді LLM на донати та озвучує їх через TTS застосунку."
   },
   "type": "platform.donation",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "RocketMan System",
   "icon": "logo.png",
   "permissions": [
